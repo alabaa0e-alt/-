@@ -1,0 +1,1617 @@
+
+# Create a single comprehensive markdown file with ALL code
+content = """# Sistani Fiqh Quiz - Complete Android Project Code
+
+## Project Structure
+```
+SistaniQuiz/
+├── build.gradle (Project)
+├── settings.gradle
+├── app/
+│   ├── build.gradle
+│   ├── google-services.json (ADD FROM FIREBASE CONSOLE - DO NOT PUSH TO PUBLIC GITHUB)
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/com/sistani/quiz/
+│       │   ├── SistaniQuizApp.kt
+│       │   ├── data/
+│       │   │   ├── Question.kt
+│       │   │   └── JsonDataSource.kt
+│       │   ├── firebase/
+│       │   │   └── FirebaseRepository.kt
+│       │   ├── ui/
+│       │   │   ├── login/LoginActivity.kt
+│       │   │   ├── main/MainActivity.kt
+│       │   │   ├── quiz/QuizActivity.kt
+│       │   │   └── result/ResultActivity.kt
+│       │   └── utils/
+│       │       ├── SoundManager.kt
+│       │       ├── AnimationUtils.kt
+│       │       └── QuizManager.kt
+│       ├── res/
+│       │   ├── anim/
+│       │   │   ├── shake.xml
+│       │   │   ├── bounce.xml
+│       │   │   └── slide_in_right.xml
+│       │   ├── drawable/
+│       │   │   ├── bg_card_question.xml
+│       │   │   ├── bg_option.xml
+│       │   │   ├── bg_option_correct.xml
+│       │   │   ├── bg_option_wrong.xml
+│       │   │   └── bg_button_primary.xml
+│       │   ├── layout/
+│       │   │   ├── activity_login.xml
+│       │   │   ├── activity_main.xml
+│       │   │   ├── activity_quiz.xml
+│       │   │   └── activity_result.xml
+│       │   ├── raw/
+│       │   │   ├── correct.mp3 (ADD MANUALLY)
+│       │   │   └── wrong.mp3 (ADD MANUALLY)
+│       │   └── values/
+│       │       ├── colors.xml
+│       │       ├── themes.xml
+│       │       └── strings.xml
+│       └── assets/
+│           └── questions.json
+```
+
+---
+
+## 1. Gradle Files
+
+### `build.gradle` (Project Level)
+```gradle
+// Top-level build file
+plugins {
+    id 'com.android.application' version '8.2.0' apply false
+    id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+    id 'com.google.gms.google-services' version '4.4.0' apply false
+}
+```
+
+### `settings.gradle`
+```gradle
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "SistaniQuiz"
+include ':app'
+```
+
+### `app/build.gradle`
+```gradle
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.google.gms.google-services'
+}
+
+android {
+    namespace 'com.sistani.quiz'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sistani.quiz"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+    
+    implementation platform('com.google.firebase:firebase-bom:32.7.1')
+    implementation 'com.google.firebase:firebase-auth-ktx'
+    implementation 'com.google.firebase:firebase-firestore-ktx'
+    
+    implementation 'com.google.android.gms:play-services-auth:20.7.0'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3'
+    
+    implementation 'com.airbnb.android:lottie:6.3.0'
+}
+```
+
+---
+
+## 2. Manifest & Resources
+
+### `app/src/main/AndroidManifest.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".SistaniQuizApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SistaniQuiz"
+        tools:targetApi="31">
+        
+        <activity
+            android:name=".ui.login.LoginActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <activity android:name=".ui.main.MainActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.quiz.QuizActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ui.result.ResultActivity" android:screenOrientation="portrait" />
+            
+    </application>
+</manifest>
+```
+
+### `res/values/colors.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#00695C</color>
+    <color name="primary_dark">#004D40</color>
+    <color name="primary_light">#439889</color>
+    <color name="secondary">#FF6F00</color>
+    <color name="secondary_light">#FFA040</color>
+    <color name="background">#F0F4F3</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_on_primary">#FFFFFF</color>
+    <color name="success">#2E7D32</color>
+    <color name="success_light">#C8E6C9</color>
+    <color name="error">#C62828</color>
+    <color name="error_light">#FFCDD2</color>
+    <color name="divider">#E0E0E0</color>
+</resources>
+```
+
+### `res/values/themes.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SistaniQuiz" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorPrimaryContainer">@color/primary_light</item>
+        <item name="colorOnPrimaryContainer">@color/primary_dark</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryContainer">@color/secondary_light</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+    </style>
+</resources>
+```
+
+### `res/values/strings.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">اختبار السيد السيستاني</string>
+    <string name="login_title">اختبار الفقه للمراهقين</string>
+    <string name="login_subtitle">تعلم فقه أهل البيت (ع) بطريقة تفاعلية</string>
+    <string name="sign_in_with_google">تسجيل الدخول باستخدام Google</string>
+    <string name="start_quiz">ابدأ الاختبار</string>
+    <string name="your_progress">تقدمك</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="question">السؤال</string>
+    <string name="next">التالي</string>
+    <string name="finish">إنهاء</string>
+    <string name="correct">إجابة صحيحة!</string>
+    <string name="wrong">إجابة خاطئة</string>
+    <string name="explanation">التعليق:</string>
+    <string name="score">النتيجة</string>
+    <string name="home">الرئيسية</string>
+    <string name="questions_remaining">%1$d/%2$d أسئلة متبقية</string>
+</resources>
+```
+
+---
+
+## 3. Drawable Resources
+
+### `res/drawable/bg_card_question.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/card_background" />
+    <corners android:radius="20dp" />
+</shape>
+```
+
+### `res/drawable/bg_option.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/primary_light" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="2dp" android:color="@color/divider" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>
+```
+
+### `res/drawable/bg_option_correct.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/success_light" />
+    <stroke android:width="2dp" android:color="@color/success" />
+    <corners android:radius="16dp" />
+</shape>
+```
+
+### `res/drawable/bg_option_wrong.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/error_light" />
+    <stroke android:width="2dp" android:color="@color/error" />
+    <corners android:radius="16dp" />
+</shape>
+```
+
+### `res/drawable/bg_button_primary.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/secondary" />
+    <corners android:radius="24dp" />
+</shape>
+```
+
+---
+
+## 4. Animation Resources
+
+### `res/anim/shake.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="80"
+    android:fromXDelta="0"
+    android:interpolator="@android:anim/cycle_interpolator"
+    android:repeatCount="4"
+    android:repeatMode="reverse"
+    android:toXDelta="10" />
+```
+
+### `res/anim/bounce.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <scale
+        android:duration="200"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:interpolator="@android:anim/bounce_interpolator"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:repeatCount="1"
+        android:repeatMode="reverse"
+        android:toXScale="1.1"
+        android:toYScale="1.1" />
+</set>
+```
+
+### `res/anim/slide_in_right.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <translate
+        android:duration="300"
+        android:fromXDelta="100%p"
+        android:interpolator="@android:anim/decelerate_interpolator"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="300"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>
+```
+
+---
+
+## 5. Layout Files
+
+### `res/layout/activity_login.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="32dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <ImageView
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:src="@drawable/ic_launcher_foreground"
+                android:contentDescription="@string/app_name" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/login_title"
+                android:textColor="@color/primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/login_subtitle"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp" />
+
+            <com.google.android.gms.common.SignInButton
+                android:id="@+id/btnGoogleSignIn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp" />
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+### `res/layout/activity_main.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <View
+        android:id="@+id/headerBg"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:background="@color/primary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvWelcome"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="24dp"
+        android:textColor="@color/text_on_primary"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="4dp"
+        android:text="اختبر معلوماتك في الفقه الإسلامي"
+        android:textColor="@color/primary_light"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvWelcome" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardStats"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="6dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerBg"
+        android:layout_marginTop="140dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvAnsweredCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="@color/primary"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="سؤال مجاب"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvCorrectCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textColor="@color/success"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="إجابة صحيحة"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvRemainingCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="300"
+                    android:textColor="@color/secondary"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="متبقي"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartQuiz"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:layout_margin="24dp"
+        android:background="@drawable/bg_button_primary"
+        android:text="@string/start_quiz"
+        android:textColor="@color/text_on_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/secondary"
+        app:cornerRadius="24dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardStats" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnLogout"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_margin="24dp"
+        android:text="@string/logout"
+        android:textColor="@color/error"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:strokeColor="@color/error" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+### `res/layout/activity_quiz.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressIndicator"
+        android:layout_width="0dp"
+        android:layout_height="4dp"
+        android:progress="0"
+        app:indicatorColor="@color/secondary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:trackColor="@color/divider" />
+
+    <TextView
+        android:id="@+id/tvQuestionCounter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:text="1 / 100"
+        android:textColor="@color/primary"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/progressIndicator" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardQuestion"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvQuestionCounter">
+
+        <TextView
+            android:id="@+id/tvQuestion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:lineSpacingMultiplier="1.3" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:id="@+id/optionsContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardQuestion">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOption1"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="start|center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/divider" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOption2"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="start|center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/divider" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOption3"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="start|center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/divider" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOption4"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:gravity="start|center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/divider" />
+    </LinearLayout>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardExplanation"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/primary_light"
+        app:cardCornerRadius="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/optionsContainer">
+
+        <TextView
+            android:id="@+id/tvExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:textColor="@color/primary_dark"
+            android:textSize="14sp" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNext"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:layout_margin="24dp"
+        android:background="@drawable/bg_button_primary"
+        android:text="@string/next"
+        android:textColor="@color/text_on_primary"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="24dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+### `res/layout/activity_result.xml`
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="24dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="انتهى الاختبار!"
+                android:textColor="@color/primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/circularProgress"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:layout_marginTop="24dp"
+                android:indeterminate="false"
+                android:progress="0"
+                app:indicatorColor="@color/secondary"
+                app:indicatorSize="120dp"
+                app:trackColor="@color/divider"
+                app:trackThickness="12dp" />
+
+            <TextView
+                android:id="@+id/tvScore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="0/100"
+                android:textColor="@color/text_primary"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHome"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="32dp"
+                android:background="@drawable/bg_button_primary"
+                android:text="@string/home"
+                android:textColor="@color/text_on_primary"
+                android:textSize="16sp"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="24dp" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+---
+
+## 6. Kotlin Source Code
+
+### `SistaniQuizApp.kt`
+```kotlin
+package com.sistani.quiz
+
+import android.app.Application
+import com.google.firebase.FirebaseApp
+
+class SistaniQuizApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        FirebaseApp.initializeApp(this)
+    }
+}
+```
+
+### `data/Question.kt`
+```kotlin
+package com.sistani.quiz.data
+
+import com.google.gson.annotations.SerializedName
+
+data class Question(
+    @SerializedName("id") val id: Int,
+    @SerializedName("question") val questionText: String,
+    @SerializedName("options") val options: List<String>,
+    @SerializedName("correct_answer_index") val correctAnswerIndex: Int,
+    @SerializedName("explanation") val explanation: String
+)
+```
+
+### `data/JsonDataSource.kt`
+```kotlin
+package com.sistani.quiz.data
+
+import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+
+class JsonDataSource(private val context: Context) {
+    private val gson = Gson()
+    
+    fun loadQuestions(): List<Question> {
+        return try {
+            val jsonString = context.assets.open("questions.json")
+                .bufferedReader()
+                .use { it.readText() }
+            val type = object : TypeToken<List<Question>>() {}.type
+            gson.fromJson(jsonString, type)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyList()
+        }
+    }
+}
+```
+
+### `firebase/FirebaseRepository.kt`
+```kotlin
+package com.sistani.quiz.firebase
+
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+
+class FirebaseRepository {
+    private val auth = FirebaseAuth.getInstance()
+    private val firestore = FirebaseFirestore.getInstance()
+    
+    val currentUser: FirebaseUser? get() = auth.currentUser
+    fun isUserLoggedIn(): Boolean = currentUser != null
+    
+    suspend fun firebaseAuthWithGoogle(idToken: String): Result<FirebaseUser> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val result = auth.signInWithCredential(credential).await()
+            Result.success(result.user!!)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    suspend fun saveQuestionResult(questionId: Int, isCorrect: Boolean) {
+        val uid = currentUser?.uid ?: return
+        val data = hashMapOf(
+            "questionId" to questionId,
+            "correct" to isCorrect,
+            "timestamp" to System.currentTimeMillis()
+        )
+        firestore.collection("users")
+            .document(uid)
+            .collection("progress")
+            .document(questionId.toString())
+            .set(data)
+            .await()
+    }
+    
+    suspend fun getAnsweredQuestions(): Map<Int, Boolean> = withContext(Dispatchers.IO) {
+        val uid = currentUser?.uid ?: return@withContext emptyMap()
+        return@withContext try {
+            val snapshot = firestore.collection("users")
+                .document(uid)
+                .collection("progress")
+                .get()
+                .await()
+            snapshot.documents.associate { doc ->
+                val id = doc.getLong("questionId")?.toInt() ?: 0
+                val correct = doc.getBoolean("correct") ?: false
+                id to correct
+            }
+        } catch (e: Exception) { emptyMap() }
+    }
+    
+    suspend fun getUserStats(): UserStats = withContext(Dispatchers.IO) {
+        val answered = getAnsweredQuestions()
+        val correctCount = answered.count { it.value }
+        UserStats(
+            totalAnswered = answered.size,
+            correctAnswers = correctCount,
+            remainingQuestions = 300 - answered.size
+        )
+    }
+    
+    fun signOut() { auth.signOut() }
+    
+    data class UserStats(
+        val totalAnswered: Int,
+        val correctAnswers: Int,
+        val remainingQuestions: Int
+    )
+}
+```
+
+### `utils/SoundManager.kt`
+```kotlin
+package com.sistani.quiz.utils
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.SoundPool
+import com.sistani.quiz.R
+
+class SoundManager(context: Context) {
+    private val soundPool: SoundPool
+    private val correctSoundId: Int
+    private val wrongSoundId: Int
+    
+    init {
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_GAME)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(3)
+            .setAudioAttributes(audioAttributes)
+            .build()
+        correctSoundId = soundPool.load(context, R.raw.correct, 1)
+        wrongSoundId = soundPool.load(context, R.raw.wrong, 1)
+    }
+    
+    fun playCorrect() { soundPool.play(correctSoundId, 1.0f, 1.0f, 1, 0, 1.0f) }
+    fun playWrong() { soundPool.play(wrongSoundId, 1.0f, 1.0f, 1, 0, 1.0f) }
+    fun release() { soundPool.release() }
+}
+```
+
+### `utils/AnimationUtils.kt`
+```kotlin
+package com.sistani.quiz.utils
+
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.view.View
+import android.view.animation.Animation
+import android.view.animation.AnimationUtils
+import android.view.animation.BounceInterpolator
+import android.view.animation.DecelerateInterpolator
+import com.sistani.quiz.R
+
+object AnimationUtils {
+    fun View.shakeAnimation(onComplete: () -> Unit = {}) {
+        val shake = AnimationUtils.loadAnimation(context, R.anim.shake)
+        this.startAnimation(shake)
+        val originalBackground = this.background
+        this.setBackgroundResource(R.drawable.bg_option_wrong)
+        shake.setAnimationListener(object : Animation.AnimationListener {
+            override fun onAnimationStart(animation: Animation?) {}
+            override fun onAnimationRepeat(animation: Animation?) {}
+            override fun onAnimationEnd(animation: Animation?) {
+                postDelayed({
+                    this@shakeAnimation.background = originalBackground
+                    onComplete()
+                }, 1000)
+            }
+        })
+    }
+    
+    fun View.bounceAnimation(onComplete: () -> Unit = {}) {
+        val bounce = AnimationUtils.loadAnimation(context, R.anim.bounce)
+        this.startAnimation(bounce)
+        val originalBackground = this.background
+        this.setBackgroundResource(R.drawable.bg_option_correct)
+        bounce.setAnimationListener(object : Animation.AnimationListener {
+            override fun onAnimationStart(animation: Animation?) {}
+            override fun onAnimationRepeat(animation: Animation?) {}
+            override fun onAnimationEnd(animation: Animation?) {
+                postDelayed({
+                    this@bounceAnimation.background = originalBackground
+                    onComplete()
+                }, 1000)
+            }
+        })
+    }
+    
+    fun View.fadeIn(duration: Long = 300) {
+        this.alpha = 0f
+        this.animate().alpha(1f).setDuration(duration).setInterpolator(DecelerateInterpolator()).start()
+    }
+    
+    fun View.pulse() {
+        val scaleX = ObjectAnimator.ofFloat(this, View.SCALE_X, 1f, 1.2f, 1f)
+        val scaleY = ObjectAnimator.ofFloat(this, View.SCALE_Y, 1f, 1.2f, 1f)
+        AnimatorSet().apply {
+            playTogether(scaleX, scaleY)
+            duration = 400
+            interpolator = BounceInterpolator()
+            start()
+        }
+    }
+}
+```
+
+### `utils/QuizManager.kt`
+```kotlin
+package com.sistani.quiz.utils
+
+import com.sistani.quiz.data.Question
+
+class QuizManager(allQuestions: List<Question>, answeredQuestionIds: Set<Int>) {
+    val sessionQuestions: List<Question>
+    var currentQuestionIndex: Int = 0
+        private set
+    var score: Int = 0
+        private set
+    private val results = mutableMapOf<Int, Boolean>()
+    
+    init {
+        val unanswered = allQuestions.filter { it.id !in answeredQuestionIds }
+        sessionQuestions = if (unanswered.size >= 100) {
+            unanswered.shuffled().take(100)
+        } else {
+            unanswered.shuffled()
+        }
+    }
+    
+    val totalQuestions: Int get() = sessionQuestions.size
+    val currentQuestion: Question? get() = sessionQuestions.getOrNull(currentQuestionIndex)
+    val progress: Int get() = if (sessionQuestions.isEmpty()) 0 
+        else ((currentQuestionIndex.toFloat() / sessionQuestions.size) * 100).toInt()
+    
+    fun submitAnswer(selectedIndex: Int): Boolean {
+        val question = currentQuestion ?: return false
+        val isCorrect = selectedIndex == question.correctAnswerIndex
+        results[question.id] = isCorrect
+        if (isCorrect) score++
+        currentQuestionIndex++
+        return isCorrect
+    }
+    
+    fun isQuizComplete(): Boolean = currentQuestionIndex >= sessionQuestions.size
+    fun getSessionResults(): Map<Int, Boolean> = results.toMap()
+}
+```
+
+### `ui/login/LoginActivity.kt`
+```kotlin
+package com.sistani.quiz.ui.login
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.sistani.quiz.R
+import com.sistani.quiz.databinding.ActivityLoginBinding
+import com.sistani.quiz.firebase.FirebaseRepository
+import com.sistani.quiz.ui.main.MainActivity
+import kotlinx.coroutines.launch
+
+class LoginActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityLoginBinding
+    private lateinit var googleSignInClient: GoogleSignInClient
+    private val firebaseRepository = FirebaseRepository()
+    
+    private val signInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            account?.idToken?.let { idToken -> firebaseAuthWithGoogle(idToken) }
+        } catch (e: ApiException) {
+            Toast.makeText(this, "فشل تسجيل الدخول: ${e.message}", Toast.LENGTH_SHORT).show()
+            binding.progressBar.visibility = View.GONE
+        }
+    }
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        
+        if (firebaseRepository.isUserLoggedIn()) {
+            navigateToMain()
+            return
+        }
+        
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(getString(R.string.default_web_client_id))
+            .requestEmail()
+            .build()
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
+        
+        binding.btnGoogleSignIn.setOnClickListener {
+            binding.progressBar.visibility = View.VISIBLE
+            val signInIntent = googleSignInClient.signInIntent
+            signInLauncher.launch(signInIntent)
+        }
+    }
+    
+    private fun firebaseAuthWithGoogle(idToken: String) {
+        lifecycleScope.launch {
+            val result = firebaseRepository.firebaseAuthWithGoogle(idToken)
+            result.fold(
+                onSuccess = {
+                    Toast.makeText(this@LoginActivity, "مرحباً ${it.displayName}!", Toast.LENGTH_SHORT).show()
+                    navigateToMain()
+                },
+                onFailure = {
+                    Toast.makeText(this@LoginActivity, "خطأ: ${it.message}", Toast.LENGTH_LONG).show()
+                    binding.progressBar.visibility = View.GONE
+                }
+            )
+        }
+    }
+    
+    private fun navigateToMain() {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+}
+```
+
+### `ui/main/MainActivity.kt`
+```kotlin
+package com.sistani.quiz.ui.main
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.sistani.quiz.data.JsonDataSource
+import com.sistani.quiz.databinding.ActivityMainBinding
+import com.sistani.quiz.firebase.FirebaseRepository
+import com.sistani.quiz.ui.login.LoginActivity
+import com.sistani.quiz.ui.quiz.QuizActivity
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private val firebaseRepository = FirebaseRepository()
+    private lateinit var jsonDataSource: JsonDataSource
+    
+    private val googleSignInClient by lazy {
+        GoogleSignIn.getClient(this, GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build())
+    }
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        
+        jsonDataSource = JsonDataSource(this)
+        
+        if (!firebaseRepository.isUserLoggedIn()) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+        
+        val userName = firebaseRepository.currentUser?.displayName ?: "طالب"
+        binding.tvWelcome.text = "أهلاً، $userName"
+        
+        loadUserStats()
+        
+        binding.btnStartQuiz.setOnClickListener {
+            startActivity(Intent(this, QuizActivity::class.java))
+        }
+        
+        binding.btnLogout.setOnClickListener {
+            firebaseRepository.signOut()
+            googleSignInClient.signOut().addOnCompleteListener {
+                startActivity(Intent(this, LoginActivity::class.java))
+                finish()
+            }
+        }
+    }
+    
+    private fun loadUserStats() {
+        lifecycleScope.launch {
+            binding.progressBar.visibility = View.VISIBLE
+            try {
+                val stats = firebaseRepository.getUserStats()
+                binding.tvAnsweredCount.text = stats.totalAnswered.toString()
+                binding.tvCorrectCount.text = stats.correctAnswers.toString()
+                binding.tvRemainingCount.text = stats.remainingQuestions.toString()
+                if (stats.remainingQuestions <= 0) {
+                    binding.btnStartQuiz.text = "لقد أجبت على كل الأسئلة!"
+                    binding.btnStartQuiz.isEnabled = false
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, "خطأ في تحميل التقدم", Toast.LENGTH_SHORT).show()
+            }
+            binding.progressBar.visibility = View.GONE
+        }
+    }
+}
+```
+
+### `ui/quiz/QuizActivity.kt`
+```kotlin
+package com.sistani.quiz.ui.quiz
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.sistani.quiz.R
+import com.sistani.quiz.data.JsonDataSource
+import com.sistani.quiz.data.Question
+import com.sistani.quiz.databinding.ActivityQuizBinding
+import com.sistani.quiz.firebase.FirebaseRepository
+import com.sistani.quiz.ui.result.ResultActivity
+import com.sistani.quiz.utils.AnimationUtils.bounceAnimation
+import com.sistani.quiz.utils.AnimationUtils.fadeIn
+import com.sistani.quiz.utils.AnimationUtils.shakeAnimation
+import com.sistani.quiz.utils.QuizManager
+import com.sistani.quiz.utils.SoundManager
+import kotlinx.coroutines.launch
+
+class QuizActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityQuizBinding
+    private lateinit var soundManager: SoundManager
+    private lateinit var quizManager: QuizManager
+    private val firebaseRepository = FirebaseRepository()
+    private lateinit var jsonDataSource: JsonDataSource
+    private var isAnswerLocked = false
+    private val optionButtons = mutableListOf<Button>()
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityQuizBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        
+        soundManager = SoundManager(this)
+        jsonDataSource = JsonDataSource(this)
+        optionButtons.addAll(listOf(binding.btnOption1, binding.btnOption2, binding.btnOption3, binding.btnOption4))
+        
+        setupClickListeners()
+        initializeQuiz()
+    }
+    
+    private fun setupClickListeners() {
+        optionButtons.forEachIndexed { index, button ->
+            button.setOnClickListener { onOptionSelected(index, button) }
+        }
+        binding.btnNext.setOnClickListener {
+            if (quizManager.isQuizComplete()) finishQuiz() else displayQuestion()
+        }
+    }
+    
+    private fun initializeQuiz() {
+        lifecycleScope.launch {
+            val allQuestions = jsonDataSource.loadQuestions()
+            val answeredMap = firebaseRepository.getAnsweredQuestions()
+            quizManager = QuizManager(allQuestions, answeredMap.keys)
+            if (quizManager.totalQuestions == 0) { finish(); return@launch }
+            displayQuestion()
+        }
+    }
+    
+    private fun displayQuestion() {
+        isAnswerLocked = false
+        val question = quizManager.currentQuestion ?: return
+        binding.cardExplanation.visibility = View.GONE
+        binding.btnNext.visibility = View.GONE
+        binding.progressIndicator.progress = quizManager.progress
+        binding.tvQuestionCounter.text = "${quizManager.currentQuestionIndex + 1} / ${quizManager.totalQuestions}"
+        binding.tvQuestion.text = question.questionText
+        binding.cardQuestion.fadeIn()
+        
+        question.options.forEachIndexed { index, option ->
+            optionButtons[index].apply {
+                text = option; visibility = View.VISIBLE; isEnabled = true
+                setBackgroundResource(R.drawable.bg_option); alpha = 1f
+            }
+        }
+        for (i in question.options.size until 4) { optionButtons[i].visibility = View.GONE }
+    }
+    
+    private fun onOptionSelected(selectedIndex: Int, selectedButton: Button) {
+        if (isAnswerLocked) return
+        isAnswerLocked = true
+        val question = quizManager.currentQuestion ?: return
+        val isCorrect = quizManager.submitAnswer(selectedIndex)
+        optionButtons.forEach { it.isEnabled = false }
+        optionButtons[question.correctAnswerIndex].setBackgroundResource(R.drawable.bg_option_correct)
+        
+        lifecycleScope.launch {
+            firebaseRepository.saveQuestionResult(question.id, isCorrect)
+            if (isCorrect) {
+                soundManager.playCorrect()
+                selectedButton.bounceAnimation { showExplanation(question, true) }
+            } else {
+                soundManager.playWrong()
+                selectedButton.shakeAnimation { showExplanation(question, false) }
+            }
+        }
+    }
+    
+    private fun showExplanation(question: Question, isCorrect: Boolean) {
+        binding.tvExplanation.text = "${if (isCorrect) "✓ " else "✗ "} ${question.explanation}"
+        binding.cardExplanation.visibility = View.VISIBLE
+        binding.cardExplanation.fadeIn()
+        binding.btnNext.text = if (quizManager.isQuizComplete()) "انتهاء" else "التالي"
+        binding.btnNext.visibility = View.VISIBLE
+    }
+    
+    private fun finishQuiz() {
+        val intent = Intent(this, ResultActivity::class.java).apply {
+            putExtra("SCORE", quizManager.score)
+            putExtra("TOTAL", quizManager.totalQuestions)
+            putExtra("RESULTS", HashMap(quizManager.getSessionResults()))
+        }
+        startActivity(intent)
+        finish()
+    }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        soundManager.release()
+    }
+}
+```
+
+### `ui/result/ResultActivity.kt`
+```kotlin
+package com.sistani.quiz.ui.result
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.animation.AnimationUtils
+import androidx.appcompat.app.AppCompatActivity
+import com.sistani.quiz.R
+import com.sistani.quiz.databinding.ActivityResultBinding
+import com.sistani.quiz.ui.main.MainActivity
+
+class ResultActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityResultBinding
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityResultBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        
+        val score = intent.getIntExtra("SCORE", 0)
+        val total = intent.getIntExtra("TOTAL", 100)
+        
+        binding.tvScore.text = "$score / $total"
+        binding.circularProgress.setProgressCompat((score * 100) / total, true)
+        
+        val percentage = (score.toFloat() / total) * 100
+        binding.tvMessage.text = when {
+            percentage >= 90 -> "ممتاز! لديك معرفة فقهية عميقة 🌟"
+            percentage >= 70 -> "جيد جداً! استمر في التعلم 👍"
+            percentage >= 50 -> "جيد، لكن يمكنك التحسين 📚"
+            else -> "لا بأس، حاول مرة أخرى! 💪"
+        }
+        
+        binding.tvScore.postDelayed({
+            binding.tvScore.startAnimation(AnimationUtils.loadAnimation(this, R.anim.bounce))
+        }, 500)
+        
+        binding.btnHome.setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            })
+            finish()
+        }
+    }
+    
+    override fun onBackPressed() {
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        })
+        finish()
+    }
+}
+```
+
+---
+
+## 7. JSON Data File
+
+### `app/src/main/assets/questions.json`
+```json
+[
+  {
+    "id": 1,
+    "question": "ما هو سن التكليف الشرعي للذكور الذي تجب فيه العبادات؟",
+    "options": ["15 سنة هجرية", "14 سنة ميلادية", "18 سنة", "16 سنة هجرية"],
+    "correct_answer_index": 0,
+    "explanation": "يكلف الذكر عند إكمال 15 سنة قمرية (هجرية)."
+  },
+  {
+    "id": 2,
+    "question": "في الوضوء، هل يجب غسل الوجه من الأعلى إلى الأسفل؟",
+    "options": ["يستحب ذلك", "يجب ذلك", "مكروه", "يجوز من الأسفل للأعلى"],
+    "correct_answer_index": 1,
+    "explanation": "يجب غسل الوجه من الأعلى إلى الأسفل، ولا يصح العكس."
+  },
+  {
+    "id": 3,
+    "question": "ما حكم من أفطر متعمداً في نهار شهر رمضان بدون عذر شرعي؟",
+    "options": ["القضاء فقط", "الكفارة فقط", "القضاء والكفارة معاً", "لا شيء عليه"],
+    "correct_answer_index": 2,
+    "explanation": "يجب عليه قضاء ذلك اليوم ودفع الكفارة."
+  },
+  {
+    "id": 4,
+    "question": "أثناء الصلاة، هل يجوز السجود على السجاد أو الموكيت؟",
+    "options": ["نعم يجوز", "لا يجوز", "مكروه", "يجوز عند الضرورة فقط"],
+    "correct_answer_index": 1,
+    "explanation": "السجود يجب أن يكون على الأرض أو ما أنبتت (غير المأكول والملبوس)، والسجاد لا يصح السجود عليه."
+  },
+  {
+    "id": 5,
+    "question": "كم عدد الركوعات في كل ركعة من صلاة الآيات؟",
+    "options": ["ركوع واحد", "3 ركوعات", "5 ركوعات", "ركوعان"],
+    "correct_answer_index": 2,
+    "explanation": "صلاة الآيات ركعتان، في كل ركعة خمسة ركوعات."
+  }
+]
+```
+
+**ملاحظة:** أضف 295 سؤال إضافي بنفس التنسيق ليصبح المجموع 300 سؤال.
+
+---
+
+## 8. Audio Assets (Add Manually)
+
+ضع هذين الملفين في: `app/src/main/res/raw/`
+- `correct.mp3` — صوت نجاح (مثلاً ding)
+- `wrong.mp3` — صوت خطأ (مثلاً buzzer)
+
+مصادر مجانية: https://mixkit.co/free-sound-effects/ أو https://freesound.org
+
+---
+
+## 9. Firebase Setup
+
+1. اذهب إلى https://console.firebase.google.com/
+2. أنشئ مشروع جديد باسم `SistaniQuiz`
+3. أضف تطبيق Android بـ Package Name: `com.sistani.quiz`
+4. حمّل `google-services.json` وضعه في مجلد `app/`
+5. فعّل **Authentication** → **Google Sign-In**
+6. فعّل **Firestore Database** (ابدأ في وضع test mode)
+7. احصل على SHA-1:
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+```
+
+---
+
+## 10. .gitignore
+
+```
+*.iml
+.gradle
+/local.properties
+/.idea
+/build
+/captures
+.externalNativeBuild
+app/google-services.json
+*.mp3
+```
+
+---
+
+## 11. Push to GitHub
+
+```bash
+git init
+git add .
+git commit -m "Sistani Fiqh Quiz - Complete Android App"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/sistani-quiz.git
+git push -u origin main
+```
+
+**تم بنجاح!** 🎉
+"""
+
+# Save to file
+with open('/mnt/agents/output/SistaniQuiz_Complete_Code.md', 'w', encoding='utf-8') as f:
+    f.write(content)
+
+print("File saved successfully!")
+print(f"File size: {len(content)} characters")
